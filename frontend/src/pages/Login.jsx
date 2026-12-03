@@ -52,7 +52,7 @@ export default function Login() {
             <p>Ingresa tus datos para acceder a la gestión agrícola de Moncopulli.</p>
           </div>
 
-          <Field label="RUT" hint="Incluye el digito verificador." error={errores.rut}>
+          <Field label="RUT" hint="Incluye el dígito verificador." error={errores.rut}>
             {(id) => (
               <input id={id} className="input" inputMode="text" autoComplete="username" placeholder="Ej. 12.345.678-9"
                 value={rut} onChange={(e) => setRut(formatRut(e.target.value))} aria-invalid={!!errores.rut} />
@@ -81,7 +81,7 @@ export default function Login() {
         <p className="login-note">Si necesitas acceso, contacta al administrador.</p>
       </main>
 
-      <footer className="login-foot"><b>Agricola Moncopulli</b><span>Los Lagos, Chile</span></footer>
+      <footer className="login-foot"><b>Agrícola Moncopulli</b><span>Los Lagos, Chile</span></footer>
       {olvido && (
         <Modal title="Recuperar contraseña" onClose={() => setOlvido(false)} footer={<Button onClick={() => setOlvido(false)}>Entendido</Button>}>
           <div className="form">

@@ -5,7 +5,7 @@ import { useRecursos } from '../api/hooks'
 import { Button, Estado, PageHeader, StatCard } from '../components/ui'
 import { ColumnChart, GraficoCard } from '../components/charts'
 import { LecheModal } from '../components/modals-extra'
-import { dmy, miles, num, parseDate } from '../lib/format'
+import { dmy, miles, num, parseDate, pct } from '../lib/format'
 import { enRango, rangoAnterior, rangoUltimos, serieDiaria, sumarDias, inicioDia, variacion } from '../lib/analisis'
 
 export default function Leche() {
@@ -32,7 +32,7 @@ export default function Leche() {
   if (loading && !r) return <>{cabecera}<Estado cargando /></>
   if (error && !r) return <>{cabecera}<Estado error={error} /></>
   const usu = new Map(data.usuarios.map((u) => [u.id, u.nombre_completo]))
-  const dif = (v) => (v == null ? 'Sin datos de la semana anterior' : `${v >= 0 ? '▲' : '▼'} ${Math.abs(v).toFixed(1).replace('.', ',')} % vs. semana anterior`)
+  const dif = (v) => (v == null ? 'Sin datos de la semana anterior' : `${v >= 0 ? '▲' : '▼'} ${pct(Math.abs(v))} vs. semana anterior`)
 
   return (
     <>
@@ -49,7 +49,7 @@ export default function Leche() {
         <ColumnChart datos={r.serie} unidad="L" />
       </GraficoCard>
 
-      <section className="card table-card" style={{ marginTop: 'var(--space-6)' }}>
+      <section className="card table-card section-spaced">
         <div className="card__head"><h2>Últimos registros</h2></div>
         <div className="table-wrap">
           <table className="table">

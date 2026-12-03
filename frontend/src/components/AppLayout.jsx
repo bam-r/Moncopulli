@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Bell, ChevronDown, Ellipsis, LogOut, MapPin, Sprout, WifiOff, X } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
-import { dmy, esAdmin, iniciales } from '../lib/format'
+import { dmy, esAdmin, iniciales, num } from '../lib/format'
 import { sincronizarPendientes } from '../api/services'
 import { useNotificaciones } from '../api/notifications'
 import { useOnline, usePendientes } from '../api/hooks'
@@ -41,7 +41,7 @@ function Sidebar({ admin }) {
         <nav className="nav" aria-label="Ayuda y ajustes">{piePara(admin).map(item)}</nav>
         <div className="place">
           <Avatar tone="primary"><MapPin size={14} strokeWidth={1.75} /></Avatar>
-          <div><b>Agricola Moncopulli</b><span>Los Lagos, Chile</span></div>
+          <div><b>Agrícola Moncopulli</b><span>Los Lagos, Chile</span></div>
         </div>
       </div>
     </aside>
@@ -144,74 +144,82 @@ export default function AppLayout() {
   }
 
   useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  useEffect(() => {
     if (!online || !pendientes.length) return
     sincronizarPendientes(usuario.id).then((n) => n && toast(`${n} ${n === 1 ? 'retiro sincronizado' : 'retiros sincronizados'}`))
   }, [online, pendientes.length === 0, usuario.id])
 
+  const conBanner = !online || pendientes.length > 0
+
   return (
-    <div className={`app ${admin ? '' : 'app--worker'}`}>
+    <div className={`app ${admin ? '' : 'app--worker'} ${conBanner ? 'app--banner' : ''}`}>
       <Sidebar admin={admin} />
       <div className="app__main">
-        <header className="topbar">
-          <div className="topbar__brand"><Brand size={28} /></div>
-          <nav className="crumbs" aria-label="Ruta">
-            <span>Agricola Moncopulli</span><span className="crumbs__sep">›</span><b>{seccion}</b>
-          </nav>
-          <div className="topbar__right">
-            <span className="topbar__date">{dmy(new Date())}</span>
-            {admin && (
-              <div className="notifications">
-                <button type="button" className="icon-btn notifications__toggle" aria-label={`Notificaciones${notificaciones.noLeidas ? `, ${notificaciones.noLeidas} sin leer` : ''}`}
-                  aria-expanded={notificacionesAbiertas} onClick={() => setNotificacionesAbiertas((abierto) => !abierto)}>
-                  <Bell size={20} strokeWidth={1.75} />
-                  {notificaciones.noLeidas > 0 && <span className="notifications__badge">{notificaciones.noLeidas > 9 ? '9+' : notificaciones.noLeidas}</span>}
-                </button>
-                {notificacionesAbiertas && (
-                  <section className="notifications__panel" aria-label="Notificaciones">
-                    <header className="notifications__head">
-                      <h2>Notificaciones</h2>
-                      <button type="button" className="link-btn" disabled={!notificaciones.noLeidas} onClick={notificaciones.marcarLeidas}>Marcar leídas</button>
-                    </header>
-                    {notificaciones.error && (
-                      <div className="notifications__error" role="alert">
-                        <span>{notificaciones.error}</span>
-                        <button type="button" className="link-btn" onClick={notificaciones.actualizar}>Reintentar</button>
-                      </div>
-                    )}
-                    {notificaciones.notificaciones.length === 0 ? (
-                      <p className="notifications__empty">No hay notificaciones nuevas.</p>
-                    ) : (
-                      <ul className="notifications__list">
-                        {notificaciones.notificaciones.map((item) => (
-                          <li key={item.id}>
-                            <button type="button" className={`notifications__item ${item.leida ? '' : 'notifications__item--unread'}`}
-                              onClick={() => { notificaciones.marcarLeidas(); setNotificacionesAbiertas(false); navigate('/historial') }}>
-                              <span className="notifications__dot" aria-hidden="true" />
-                              <span>
-                                <b>{item.nombre}</b> registró {item.cantidad} {item.unidad} de <b>{item.producto}</b>
-                                <small>{new Date(item.fecha).toLocaleString('es-CL')}</small>
-                              </span>
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    <p className="notifications__hint">Se revisan nuevos consumos mientras la aplicación está abierta.</p>
-                  </section>
-                )}
-              </div>
-            )}
-            <span className="vr" />
-            <UserMenu usuario={usuario} admin={admin} onLogout={salir} />
-          </div>
-        </header>
-        {(!online || pendientes.length > 0) && (
-          <div className="offline" role="status">
-            <WifiOff size={16} strokeWidth={1.75} />
-            {!online ? 'Sin conexión. Puedes seguir registrando retiros: se enviarán cuando vuelva internet.' : 'Enviando retiros pendientes…'}
-            {pendientes.length > 0 && <b>{pendientes.length} pendiente{pendientes.length === 1 ? '' : 's'}</b>}
-          </div>
-        )}
+        <div className="app__header">
+          <header className="topbar">
+            <div className="topbar__brand"><Brand size={28} /></div>
+            <nav className="crumbs" aria-label="Ruta">
+              <span>Agrícola Moncopulli</span><span className="crumbs__sep">›</span><b>{seccion}</b>
+            </nav>
+            <div className="topbar__right">
+              <span className="topbar__date">{dmy(new Date())}</span>
+              {admin && (
+                <div className="notifications">
+                  <button type="button" className="icon-btn notifications__toggle" aria-label={`Notificaciones${notificaciones.noLeidas ? `, ${notificaciones.noLeidas} sin leer` : ''}`}
+                    aria-expanded={notificacionesAbiertas} onClick={() => setNotificacionesAbiertas((abierto) => !abierto)}>
+                    <Bell size={20} strokeWidth={1.75} />
+                    {notificaciones.noLeidas > 0 && <span className="notifications__badge">{notificaciones.noLeidas > 9 ? '9+' : notificaciones.noLeidas}</span>}
+                  </button>
+                  {notificacionesAbiertas && (
+                    <section className="notifications__panel" aria-label="Notificaciones">
+                      <header className="notifications__head">
+                        <h2>Notificaciones</h2>
+                        <button type="button" className="link-btn" disabled={!notificaciones.noLeidas} onClick={notificaciones.marcarLeidas}>Marcar leídas</button>
+                      </header>
+                      {notificaciones.error && (
+                        <div className="notifications__error" role="alert">
+                          <span>{notificaciones.error}</span>
+                          <button type="button" className="link-btn" onClick={notificaciones.actualizar}>Reintentar</button>
+                        </div>
+                      )}
+                      {notificaciones.notificaciones.length === 0 ? (
+                        <p className="notifications__empty">No hay notificaciones nuevas.</p>
+                      ) : (
+                        <ul className="notifications__list">
+                          {notificaciones.notificaciones.map((item) => (
+                            <li key={item.id}>
+                              <button type="button" className={`notifications__item ${item.leida ? '' : 'notifications__item--unread'}`}
+                                onClick={() => { notificaciones.marcarLeidas(); setNotificacionesAbiertas(false); navigate('/historial') }}>
+                                <span className="notifications__dot" aria-hidden="true" />
+                                <span>
+                                  <b>{item.nombre}</b> registró {num(item.cantidad)} {item.unidad} de <b>{item.producto}</b>
+                                  <small>{new Date(item.fecha).toLocaleString('es-CL')}</small>
+                                </span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      <p className="notifications__hint">Se revisan nuevos consumos mientras la aplicación está abierta.</p>
+                    </section>
+                  )}
+                </div>
+              )}
+              <span className="vr" />
+              <UserMenu usuario={usuario} admin={admin} onLogout={salir} />
+            </div>
+          </header>
+          {conBanner && (
+            <div className="offline" role="status">
+              <WifiOff size={16} strokeWidth={1.75} />
+              {!online ? 'Sin conexión. Puedes seguir registrando retiros: se enviarán cuando vuelva internet.' : 'Enviando retiros pendientes…'}
+              {pendientes.length > 0 && <b>{pendientes.length} pendiente{pendientes.length === 1 ? '' : 's'}</b>}
+            </div>
+          )}
+        </div>
         <main className="content"><Outlet /></main>
       </div>
       <BarraInferior admin={admin} onLogout={salir} />

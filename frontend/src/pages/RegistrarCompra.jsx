@@ -126,6 +126,7 @@ export default function RegistrarCompra() {
         dias_credito: '30',
       })
       reload()
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (e) {
       setErrorEnvio(e.message || 'No se pudo registrar la compra.')
     } finally { setEnviando(false) }

@@ -5,7 +5,7 @@ import { useRecursos } from '../api/hooks'
 import { Avatar, Badge, Button, Estado, PageHeader, Select } from '../components/ui'
 import { UsuarioModal } from '../components/modals'
 import { ultimoConsumoPorUsuario } from '../lib/movimientos'
-import { esActivo, iniciales, num, ultimoRetiro } from '../lib/format'
+import { esActivo, iniciales, numAuto, ultimoRetiro } from '../lib/format'
 
 const POR_PAGINA = 5
 
@@ -72,7 +72,7 @@ export default function Usuarios() {
                     <td>{u.puesto}</td>
                     <td>
                       {r ? (
-                        <><div className="name name--plain">{Number.isInteger(r.cantidad) ? r.cantidad : num(r.cantidad)} {r.unidad} de {r.producto}</div><div className="sub">{ultimoRetiro(r.fecha)}</div></>
+                        <><div className="name name--plain">{numAuto(r.cantidad)} {r.unidad} de {r.producto}</div><div className="sub">{ultimoRetiro(r.fecha)}</div></>
                       ) : (
                         <><div className="name name--plain name--empty">Sin retiros registrados</div><div className="sub">-</div></>
                       )}

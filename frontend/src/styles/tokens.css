@@ -1,56 +1,83 @@
 :root{
-  --primary: #17653a;
-  --primary-strong: #0f4a2a;
-  --primary-tint: #d9eede;
+  --primary: #156237;
+  --primary-strong: #0e4a28;
+  --primary-tint: #e6f4ec;
+  --primary-tint-soft: #f3faf6;
   --on-primary: #ffffff;
-  --on-primary-muted: #e4efe8;
+  --on-primary-muted: #d8efe1;
   --chip-on-primary: rgba(255,255,255,0.2);
-  --chip-on-primary-border: rgba(255,255,255,0.3);
-  --bg: #e8ece9;
+  --chip-on-primary-border: rgba(255,255,255,0.32);
+
+  --bg: #f4f6f5;
   --surface: #ffffff;
-  --surface-muted: #e4e8e5;
-  --border: #8d99a5;
-  --divider: #c3cbd2;
-  --text: #0b1220;
-  --text-label: #111c2b;
-  --text-body: #1c2736;
-  --text-muted: #3a4655;
-  --text-subtle: #4d5a69;
-  --success-bg: #d4f1dc;
-  --success-border: #4aa467;
-  --success-text: #0a5a26;
-  --success-dot: #0a8a3c;
-  --warning-bg: #fde9a8;
-  --warning-border: #c98a07;
-  --warning-text: #7a3500;
-  --warning-icon: #b45309;
-  --danger-bg: #fcd9d9;
-  --danger-border: #d35a5a;
-  --danger-text: #9b0d0d;
-  --danger-icon: #c81e1e;
-  --focus-ring: #0b3d8f;
+  --surface-muted: #eef2f0;
+  --surface-hover: #f8faf9;
+
+  --border: #e2e8f0;
+  --border-control: #cbd5e1;
+  --border-hover: #94a3b8;
+  --divider: #edf1f4;
+
+  --text: #0f172a;
+  --text-label: #1e293b;
+  --text-body: #334155;
+  --text-muted: #475569;
+  --text-subtle: #64748b;
+
+  --success-bg: #ecfdf3;
+  --success-border: #86efac;
+  --success-text: #0b5d2b;
+  --success-dot: #16a34a;
+
+  --warning-bg: #fffbeb;
+  --warning-border: #fcd34d;
+  --warning-text: #854d0e;
+  --warning-icon: #d97706;
+
+  --danger-bg: #fef2f2;
+  --danger-border: #fca5a5;
+  --danger-text: #b91c1c;
+  --danger-icon: #dc2626;
+
+  --focus-ring: #156237;
+  --focus-shadow: 0 0 0 3px rgba(21,98,55,0.22);
+
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
+  --space-7: 28px;
   --space-8: 32px;
+
   --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-full: 50%;
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.18);
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  --shadow-xs: 0 1px 2px rgba(15,23,42,0.04);
+  --shadow-sm: 0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
+  --shadow-md: 0 6px 20px rgba(15,23,42,0.08), 0 2px 6px rgba(15,23,42,0.04);
+
   --sidebar-width: 260px;
-  --topbar-height: 72px;
-  --control-height: 48px;
-  --input-height: 52px;
-  --row-height: 72px;
-  --avatar-size: 32px;
-  --login-card-width: 400px;
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --btn-height: 52px;
-  --btn-height-xl: 68px;
-  --tap: 48px;
+  --topbar-height: 68px;
+  --sticky-top: calc(var(--topbar-height) + var(--space-5));
+  --control-height: 44px;
+  --input-height: 48px;
+  --row-height: 64px;
+  --avatar-size: 34px;
+  --login-card-width: 420px;
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --btn-height: 48px;
+  --btn-height-xl: 62px;
+  --tap: 44px;
   --bottom-nav-height: 68px;
+}
+
+@media (max-width:960px){
+  :root{
+    --topbar-height: 60px;
+  }
 }
