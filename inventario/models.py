@@ -35,7 +35,7 @@ class Usuario(models.Model):
 
     @property
     def is_authenticated(self):
-        return True
+        return True 
 
     def __str__(self):
         return f"{self.nombre_completo} ({self.rut})"
