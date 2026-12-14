@@ -1,7 +1,27 @@
 const pad = (n) => String(n).padStart(2, '0')
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
 
-export const num = (v) => Number(v ?? 0).toFixed(2).replace('.', ',')
+const fmtEntero = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 0 })
+const fmtDecimal = new Intl.NumberFormat('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const fmtAuto = new Intl.NumberFormat('es-CL', { minimumFractionDigits: 0, maximumFractionDigits: 2 })
+const fmtPct1 = new Intl.NumberFormat('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const fmtPct2 = new Intl.NumberFormat('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+export const num = (v) => fmtDecimal.format(Number(v ?? 0))
+export const numAuto = (v) => fmtAuto.format(Number(v ?? 0))
+export const miles = (v) => fmtEntero.format(Math.round(Number(v ?? 0)))
+export const pesos = (v) => {
+  const n = Math.round(Number(v ?? 0))
+  return `${n < 0 ? '−' : ''}$${fmtEntero.format(Math.abs(n))}`
+}
+export const pct = (v, { signo = false, decimales = 1 } = {}) => {
+  const n = Number(v ?? 0)
+  const limpio = Math.abs(n) < 1e-9 ? 0 : n
+  const prefijo = signo && limpio > 0 ? '+' : limpio < 0 ? '−' : ''
+  const formateador = decimales === 2 ? fmtPct2 : decimales === 0 ? fmtEntero : fmtPct1
+  return `${prefijo}${formateador.format(Math.abs(limpio))}%`
+}
+
 export const dmy = (d) => `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()}`
 export const hm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`
 
@@ -39,9 +59,6 @@ export const iniciales = (nombre = '') =>
 export const esAdmin = (u) => ['ADMIN', 'ADMINISTRADOR'].includes(String(u?.rol ?? '').toUpperCase())
 export const esActivo = (u) => String(u?.estado ?? '').toLowerCase().startsWith('activ')
 export const esAnulado = (r) => String(r?.estado ?? '').toLowerCase().startsWith('anul')
-
-export const miles = (v) => Math.round(Number(v ?? 0)).toLocaleString('es-CL')
-export const pesos = (v) => `${Number(v) < 0 ? '-' : ''}$${miles(Math.abs(v))}`
 
 // "lunes 16 de noviembre de 2026" y "00:45:12" (para la vista previa de un registro)
 export const fechaLarga = (d) => d.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })

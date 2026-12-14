@@ -4,7 +4,7 @@ import { useAuth } from '../auth/AuthContext'
 import { useRecursos } from '../api/hooks'
 import { Badge, Button, Estado, PageHeader, StatCard } from '../components/ui'
 import { AnularModal, InventarioModal } from '../components/modals-extra'
-import { dmy, esAnulado, num, parseDate } from '../lib/format'
+import { dmy, esAnulado, num, parseDate, pct } from '../lib/format'
 
 const RECURSOS = ['inventarios', 'detalle-inventarios', 'productos', 'bodegas', 'usuarios']
 
@@ -13,7 +13,7 @@ function desviacion(detalles) {
   const real = detalles.reduce((s, d) => s + Number(d.stock_real), 0)
   return sis ? ((real - sis) / sis) * 100 : 0
 }
-const pct = (v) => `${v > 0 ? '+' : ''}${v.toFixed(1).replace('.', ',')}%`
+const pctSigno = (v) => pct(v, { signo: true })
 
 export default function Inventario() {
   const { usuario } = useAuth()
@@ -48,7 +48,7 @@ export default function Inventario() {
       {cabecera}
       <div className="stats stats--3">
         <StatCard icon={ClipboardList} label="Inventarios realizados" value={vigentes.length} note={ultimo ? `Último: ${dmy(parseDate(ultimo.fecha))}` : 'Aún no hay conteos'} />
-        <StatCard icon={TriangleAlert} tone="warning" label="Desviación del último" value={ultimo ? pct(ultimo.dev) : '—'} note="Real contra sistema" />
+        <StatCard icon={TriangleAlert} tone="warning" label="Desviación del último" value={ultimo ? pctSigno(ultimo.dev) : '—'} note="Real contra sistema" />
         <StatCard icon={Ban} tone="neutral" label="Anulados" value={anulados} note="Quedan registrados con su motivo" />
       </div>
 
@@ -72,7 +72,7 @@ export default function Inventario() {
                       <td className="nowrap name name--plain">{dmy(parseDate(f.fecha))}</td>
                       <td>{f.bodegaNombre}</td>
                       <td>{f.responsable}</td>
-                      <td className="right num">{f.detalles.length ? pct(f.dev) : '—'}</td>
+                      <td className="right num">{f.detalles.length ? pctSigno(f.dev) : '—'}</td>
                       <td><Badge tone={anulado ? 'danger' : 'success'}>{anulado ? 'Anulado' : 'Confirmado'}</Badge></td>
                       <td className="right">{!anulado && <button type="button" className="link-btn link-btn--danger" onClick={() => setModal({ anular: f })}>Anular</button>}</td>
                     </tr>

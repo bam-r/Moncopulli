@@ -6,7 +6,7 @@ import { useRecursos, usePendientes } from '../api/hooks'
 import { Badge, Estado, LinkButton, PageHeader, Select, StatCard } from '../components/ui'
 import { InsumoModal } from '../components/modals'
 import { ESTADO_STOCK, estadoStock, resumenStock } from '../lib/stock'
-import { esAdmin, num } from '../lib/format'
+import { esAdmin, miles, num } from '../lib/format'
 import { diasDeStock, sinTildes, stockEn } from '../lib/analisis'
 
 export default function Stock() {
@@ -108,13 +108,13 @@ export default function Stock() {
             <thead>
               <tr>
                 <th>Insumo</th><th>Categoría</th>
-                <th aria-sort={orden === 'asc' ? 'ascending' : orden === 'desc' ? 'descending' : 'none'}>
+                <th className="right" aria-sort={orden === 'asc' ? 'ascending' : orden === 'desc' ? 'descending' : 'none'}>
                   <button type="button" className="th-sort" onClick={() => setOrden(orden === 'desc' ? 'asc' : 'desc')}>
                     {porBodega ? 'Total' : admin ? 'Cantidad' : 'Cantidad Actual'} <ArrowUpDown size={14} strokeWidth={1.75} />
                   </button>
                 </th>
                 {porBodega ? bodegas.map((b) => <th key={b.id} className="right">{b.nombre}</th>) : <th>Unidad</th>}
-                {admin && <><th>Mínimo</th>{!porBodega && <th>Alcanza para</th>}<th>Estado</th></>}
+                {admin && <><th className="right">Mínimo</th>{!porBodega && <th>Alcanza para</th>}<th>Estado</th></>}
               </tr>
             </thead>
             <tbody>
@@ -126,14 +126,14 @@ export default function Stock() {
                   <tr key={p.id}>
                     <td><div className="name">{p.nombre}</div><div className="sub">{p.codigo}</div></td>
                     <td>{p.categoria}</td>
-                    <td className="num">{num(p.stock_actual)}{porBodega ? ` ${p.unidad_medida}` : ''}</td>
+                    <td className="right num">{num(p.stock_actual)}{porBodega ? ` ${p.unidad_medida}` : ''}</td>
                     {porBodega
                       ? bodegas.map((b) => { const v = stockEn(p, b.id); return <td key={b.id} className={`right ${v ? 'num' : 'muted-cell'}`}>{v ? num(v) : '—'}</td> })
                       : <td className="unit">{p.unidad_medida}</td>}
                     {admin && (
                       <>
-                        <td>{num(p.stock_minimo)} {p.unidad_medida}</td>
-                        {!porBodega && <td>{Number(p.stock_actual) <= 0 ? <b>Agotado</b> : d == null ? <span className="muted-cell">Sin consumo</span> : d < 1 ? 'Menos de 1 día' : `${Math.floor(d)} ${Math.floor(d) === 1 ? 'día' : 'días'}`}</td>}
+                        <td className="right num-cell">{num(p.stock_minimo)} {p.unidad_medida}</td>
+                        {!porBodega && <td>{Number(p.stock_actual) <= 0 ? <b>Agotado</b> : d == null ? <span className="muted-cell">Sin consumo</span> : d < 1 ? 'Menos de 1 día' : `${miles(Math.floor(d))} ${Math.floor(d) === 1 ? 'día' : 'días'}`}</td>}
                         <td><Badge tone={e.tone}>{e.label}</Badge></td>
                       </>
                     )}

@@ -88,6 +88,7 @@ export default function RegistrarConsumo() {
       toast(r.enCola ? 'Sin conexión: el retiro quedó guardado y se enviará solo.' : 'Retiro registrado', r.enCola ? 'cola' : 'ok')
       limpiar()
       reload()
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (e) {
       setErrorEnvio(e.message || 'No se pudo registrar el retiro.')
     } finally { setEnviando(false) }

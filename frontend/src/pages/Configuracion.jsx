@@ -186,11 +186,11 @@ function Privacidad() {
       <div className="form">
         <h3>Eliminar datos de mi perfil</h3>
         <p className="sub">Se eliminarán tus identificadores directos. El historial operacional puede conservar un identificador seudónimo para mantener su trazabilidad; esto no equivale a anonimización irreversible.</p>
-        <div className="form__row">
+        <div className="form__row form__row--end">
           <Field label={`Confirma con tu contraseña (${usuario.rut})`}>
             {(id) => <input id={id} className="input" type="password" maxLength={1024} autoComplete="current-password" value={clave} onChange={(e) => setClave(e.target.value)} />}
           </Field>
-          <button type="button" className="btn btn--secondary" onClick={borrarCuenta}>Eliminar datos de perfil</button>
+          <button type="button" className="btn btn--danger-outline" onClick={borrarCuenta}>Eliminar datos de perfil</button>
         </div>
       </div>
       {error && <p className="hint hint--error" role="alert">{error}</p>}

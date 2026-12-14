@@ -9,7 +9,7 @@ import { Badge, Estado, LinkButton, PageHeader, Select, StatCard } from '../comp
 import { BarList, ColumnChart, GraficoCard, LineChart } from '../components/charts'
 import ProductoPicker from '../components/ProductoPicker'
 import { descargarCSV } from '../lib/csv'
-import { dmy, esAnulado, hm, num, parseDate, pesos } from '../lib/format'
+import { dmy, esAnulado, hm, miles, num, parseDate, pct, pesos } from '../lib/format'
 import { ESTADO_STOCK, estadoStock } from '../lib/stock'
 import {
   PERIODOS, agrupar, agruparSemanas, comprasPorTrabajador, diasDeStock, documentosConTotal, enRango, fechaConsumo,
@@ -26,7 +26,7 @@ const TABS = [
 ]
 const fecha = (d) => dmy(d)
 const signo = (v) => `${v > 0 ? '+' : ''}${num(v)}`
-const fmtPct = (v) => `${v > 0 ? '+' : ''}${v.toFixed(1).replace('.', ',')}%`
+const fmtPct = (v) => pct(v, { signo: true })
 
 function Tabla({ columnas, filas, vacio = 'No hay datos en este período.', clase = '' }) {
   return (
@@ -35,7 +35,7 @@ function Tabla({ columnas, filas, vacio = 'No hay datos en este período.', clas
         <thead><tr>{columnas.map((c) => <th key={c.t} className={c.r ? 'right' : ''}>{c.t}</th>)}</tr></thead>
         <tbody>
           {filas.length === 0 && <tr><td colSpan={columnas.length} className="empty">{vacio}</td></tr>}
-          {filas.map((f, i) => <tr key={i}>{f.map((v, j) => <td key={j} className={`${columnas[j].r ? 'right' : ''} ${columnas[j].n ? 'nowrap' : ''}`}>{v}</td>)}</tr>)}
+          {filas.map((f, i) => <tr key={i}>{f.map((v, j) => <td key={j} className={`${columnas[j].r ? 'right num-cell' : ''} ${columnas[j].n ? 'nowrap' : ''}`}>{v}</td>)}</tr>)}
         </tbody>
       </table>
     </div>
@@ -291,12 +291,12 @@ export default function Reportes() {
       {tab === 'retiros' && (
         <>
           <div className="stats stats--3">
-            <StatCard icon={ArrowUpRight} tone="warning" label="Retiros" value={ret.lista.length} note={`${ret.porInsumo.length} insumos distintos`} />
+            <StatCard icon={ArrowUpRight} tone="warning" label="Retiros" value={miles(ret.lista.length)} note={`${miles(ret.porInsumo.length)} insumos distintos`} />
             <StatCard icon={Wallet} tone="neutral" label="Valor estimado" value={pesos(ret.valorTotal)} note="A costo promedio en el período" />
             <StatCard icon={CalendarClock} tone="primary" label="Gasto semanal promedio" value={pesos(ret.gastoSemanal)} note={`Promedio diario: ${pesos(ret.gastoDiario)}`} />
             <StatCard icon={Wallet} tone="primary" label="Gasto mensual promedio" value={pesos(ret.gastoMensual)} note="Proyección mensual (30 días)" />
-            <StatCard icon={Users} tone="neutral" label="Personas que retiraron" value={ret.personas} note={persona ? nombre(Number(persona)) : 'En el período'} />
-            <StatCard icon={Package} tone="neutral" label="Insumo más retirado" value={masRetirado?.p?.nombre ?? '—'} note={masRetirado ? `${masRetirado.retiros} retiros · ${pesos(masRetirado.valor)}` : 'Sin retiros'} />
+            <StatCard icon={Users} tone="neutral" label="Personas que retiraron" value={miles(ret.personas)} note={persona ? nombre(Number(persona)) : 'En el período'} />
+            <StatCard icon={Package} tone="neutral" label="Insumo más retirado" value={masRetirado?.p?.nombre ?? '—'} note={masRetirado ? `${miles(masRetirado.retiros)} retiros · ${pesos(masRetirado.valor)}` : 'Sin retiros'} />
           </div>
 
           <Seccion titulo="Retiros por trabajador" nota={periodoTxt}
@@ -307,7 +307,7 @@ export default function Reportes() {
             ], ret.trabajadores)}>Descargar Excel</LinkButton>}>
             <Tabla columnas={[{ t: 'Trabajador' }, { t: 'Retiros', r: 1 }, { t: 'Insumos distintos', r: 1 }, { t: 'Más retirado' }, { t: 'Valor estimado', r: 1 }, { t: 'Último retiro', n: 1 }]}
               vacio="Nadie retiró insumos en este período."
-              filas={ret.trabajadores.map((t) => [<><b>{t.nombre}</b><div className="sub">{t.puesto}</div></>, t.retiros, t.insumos, t.masRetirado, pesos(t.valor), `${dmy(t.ultimo)} ${hm(t.ultimo)}`])} />
+              filas={ret.trabajadores.map((t) => [<><b>{t.nombre}</b><div className="sub">{t.puesto}</div></>, miles(t.retiros), miles(t.insumos), t.masRetirado, pesos(t.valor), `${dmy(t.ultimo)} ${hm(t.ultimo)}`])} />
           </Seccion>
 
           <GraficoCard titulo="Consumo de un insumo en el tiempo" nota={serieProducto ? `${serieProducto.semanal ? 'Total por semana' : 'Total por día'} · ${periodoTxt}` : ''}
@@ -417,20 +417,20 @@ export default function Reportes() {
       {tab === 'desviacion' && (
         <>
           <div className="stats stats--4">
-            <StatCard icon={ClipboardList} tone="neutral" label="Inventarios realizados" value={des.porInv.length} note={periodoTxt} />
-            <StatCard icon={Scale} tone={Math.abs(des.pct) > 2 ? 'warning' : 'primary'} label="Desviación total" value={`${des.pct.toFixed(1).replace('.', ',')} %`} note="(Real − sistema) ÷ sistema" />
+            <StatCard icon={ClipboardList} tone="neutral" label="Inventarios realizados" value={miles(des.porInv.length)} note={periodoTxt} />
+            <StatCard icon={Scale} tone={Math.abs(des.pct) > 2 ? 'warning' : 'primary'} label="Desviación total" value={pct(des.pct, { signo: true })} note="(Real − sistema) ÷ sistema" />
             <StatCard icon={Wallet} tone={des.valor < 0 ? 'danger' : 'neutral'} label="Diferencia valorizada" value={pesos(des.valor)} note={des.valor < 0 ? 'Faltante respecto al sistema' : 'Sobrante respecto al sistema'} />
-            <StatCard icon={Package} tone="neutral" label="Insumos con diferencia" value={des.conDif} note="Contado ≠ sistema" />
+            <StatCard icon={Package} tone="neutral" label="Insumos con diferencia" value={miles(des.conDif)} note="Contado ≠ sistema" />
           </div>
 
           <Seccion titulo="Inventarios del período" nota="Cada conteo físico contra lo que decía el sistema."
             accion={<LinkButton icon={Download} onClick={() => csv('desviacion', [
               { titulo: 'Fecha', valor: (x) => dmy(parseDate(x.i.fecha)) }, { titulo: 'Bodega', valor: (x) => base.bod.get(x.i.bodega)?.nombre }, { titulo: 'Registró', valor: (x) => nombre(x.i.usuario) },
-              { titulo: 'Insumos contados', valor: (x) => x.n }, { titulo: 'Insumos con diferencia', valor: (x) => x.conDif }, { titulo: 'Desviación %', valor: (x) => x.pct.toFixed(2).replace('.', ',') }, { titulo: 'Diferencia $', valor: (x) => Math.round(x.valor) },
+              { titulo: 'Insumos contados', valor: (x) => x.n }, { titulo: 'Insumos con diferencia', valor: (x) => x.conDif }, { titulo: 'Desviación %', valor: (x) => pct(x.pct, { decimales: 2 }).replace('%', '') }, { titulo: 'Diferencia $', valor: (x) => Math.round(x.valor) },
             ], des.porInv)}>Descargar Excel</LinkButton>}>
             <Tabla columnas={[{ t: 'Fecha', n: 1 }, { t: 'Bodega' }, { t: 'Registró' }, { t: 'Contados', r: 1 }, { t: 'Con diferencia', r: 1 }, { t: 'Desviación', r: 1 }, { t: 'Diferencia $', r: 1 }]} vacio="No hay inventarios en este período."
-              filas={des.porInv.map((x) => [dmy(parseDate(x.i.fecha)), base.bod.get(x.i.bodega)?.nombre, nombre(x.i.usuario), x.n, x.conDif,
-                <b className={x.pct < 0 ? 'diff--neg' : ''}>{x.pct.toFixed(1).replace('.', ',')} %</b>, <span className={x.valor < 0 ? 'diff--neg' : ''}>{pesos(x.valor)}</span>])} />
+              filas={des.porInv.map((x) => [dmy(parseDate(x.i.fecha)), base.bod.get(x.i.bodega)?.nombre, nombre(x.i.usuario), miles(x.n), miles(x.conDif),
+                <b className={x.pct < 0 ? 'diff--neg' : ''}>{pct(x.pct, { signo: true })}</b>, <span className={x.valor < 0 ? 'diff--neg' : ''}>{pesos(x.valor)}</span>])} />
           </Seccion>
 
           <GraficoCard titulo="Insumos con más diferencia" nota="Diferencia valorizada a costo promedio (negativo = faltante)."
@@ -470,7 +470,7 @@ export default function Reportes() {
                       { titulo: 'Cantidad', valor: (x) => num(x.cantidad) },
                       { titulo: 'Unidad', valor: () => precios.seleccionado.producto.unidad_medida },
                       { titulo: 'Precio unitario', valor: (x) => x.precio },
-                      { titulo: 'Variación % vs anterior', valor: (x) => (x.diffPct == null ? '' : x.diffPct.toFixed(2).replace('.', ',')) },
+                      { titulo: 'Variación % vs anterior', valor: (x) => (x.diffPct == null ? '' : pct(x.diffPct, { decimales: 2 }).replace('%', '')) },
                     ], precios.seleccionado.puntos)}>
                       Descargar historial
                     </LinkButton>
@@ -478,6 +478,7 @@ export default function Reportes() {
                   vacio={precios.seleccionado.puntos.length === 0 && 'Este insumo aún no registra compras históricas.'}
                   tabla={{
                     columnas: ['Fecha', 'Documento', 'Proveedor', 'Cantidad', 'Precio unitario', 'Variación vs anterior'],
+                    derecha: [3, 4, 5],
                     filas: precios.seleccionado.puntos.map((x) => [
                       dmy(x.fecha),
                       `${x.tipo} N° ${x.folio}`,

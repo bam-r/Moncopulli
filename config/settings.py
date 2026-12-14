@@ -11,7 +11,8 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
-import os
+import os   
+import dj_database_url
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -81,16 +82,26 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': os.environ.get("DB_ENGINE", "django.db.backends.postgresql"),
-        'NAME': os.environ.get("DB_NAME", "moncopulliBD"),
-        'USER': os.environ.get("DB_USER", "user"),
-        'PASSWORD': os.environ.get("DB_PASSWORD", "moratech" if DEBUG else ""),
-        'HOST': os.environ.get("DB_HOST", "localhost"),
-        'PORT': os.environ.get("DB_PORT", "5432"),
+if os.environ.get("DATABASE_URL"):
+    DATABASES = {
+        "default": dj_database_url.config(
+            default=os.environ.get("DATABASE_URL"),
+            conn_max_age=0,
+            ssl_require=True,
+        )
     }
-}
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': os.environ.get("DB_ENGINE", "django.db.backends.postgresql"),
+            'NAME': os.environ.get("DB_NAME", "moncopulliBD"),
+            'USER': os.environ.get("DB_USER", "user"),
+            'PASSWORD': os.environ.get("DB_PASSWORD", "moratech" if DEBUG else ""),
+            'HOST': os.environ.get("DB_HOST", "localhost"),
+            'PORT': os.environ.get("DB_PORT", "5432"),
+        }
+    }
 
 
 # Password validation

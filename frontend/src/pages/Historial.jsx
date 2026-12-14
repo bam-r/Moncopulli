@@ -4,7 +4,7 @@ import { useAuth } from '../auth/AuthContext'
 import { useRecursos } from '../api/hooks'
 import { Badge, Estado, PageHeader, Select } from '../components/ui'
 import { AnularConsumoModal } from '../components/modals-extra'
-import { esAdmin, esAnulado, hm, dmy, num, parseDate, pesos } from '../lib/format'
+import { esAdmin, esAnulado, hm, dmy, miles, num, parseDate, pct, pesos } from '../lib/format'
 import { documentosConTotal, enRango, rangoUltimos, sinTildes } from '../lib/analisis'
 
 const RECURSOS_ADMIN = ['consumos', 'productos', 'usuarios', 'bodegas', 'proveedores', 'documentos-compra', 'detalle-documentos', 'inventarios', 'detalle-inventarios']
@@ -57,7 +57,7 @@ export default function Historial() {
       return {
         key: `i${i.id}`, tipo: 'inventario', fecha: parseDate(i.fecha), conHora: false, usuarioId: i.usuario,
         persona: usu.get(i.usuario)?.nombre_completo ?? 'Usuario', titulo: `Inventario · ${bod.get(i.bodega)?.nombre ?? 'Bodega'}`,
-        detalle: `${det.length} insumos contados`, cantidad: sis ? `${(((real - sis) / sis) * 100).toFixed(1).replace('.', ',')} %` : '—',
+        detalle: `${det.length} insumos contados`, cantidad: sis ? pct(((real - sis) / sis) * 100, { signo: true }) : '—',
         anulado: esAnulado(i), motivo: i.motivo_anulacion, texto: bod.get(i.bodega)?.nombre ?? '',
       }
     })
@@ -102,7 +102,7 @@ export default function Historial() {
             </>
           )}
         </div>
-        <p className="filtros__count" aria-live="polite">{filtrados.length} {filtrados.length === 1 ? 'registro' : 'registros'}</p>
+        <p className="filtros__count" aria-live="polite">{miles(filtrados.length)} {filtrados.length === 1 ? 'registro' : 'registros'}</p>
 
         {filtrados.length === 0 ? (
           <div className="state">No hay registros con estos filtros.</div>

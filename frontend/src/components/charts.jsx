@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { dmy, miles, pesos } from '../lib/format'
+import { dmy, numAuto, pct, pesos } from '../lib/format'
 
 function useTip() {
   const [tip, setTip] = useState(null)
@@ -40,6 +40,7 @@ function escalaRango(minVal, maxVal) {
 
 export function GraficoCard({ titulo, nota, accion, tabla, children, vacio, id }) {
   const [verTabla, setVerTabla] = useState(false)
+  const esDerecha = (idx) => (Array.isArray(tabla?.derecha) ? tabla.derecha.includes(idx) : idx > 0)
   return (
     <section id={id} className="card chart-card">
       <header className="chart-card__head">
@@ -61,8 +62,22 @@ export function GraficoCard({ titulo, nota, accion, tabla, children, vacio, id }
       ) : verTabla && tabla ? (
         <div className="table-wrap table-wrap--flush">
           <table className="table table--compact">
-            <thead><tr>{tabla.columnas.map((c, i) => <th key={c} className={i ? 'right' : ''}>{c}</th>)}</tr></thead>
-            <tbody>{tabla.filas.map((f, i) => <tr key={i}>{f.map((v, j) => <td key={j} className={j ? 'right' : ''}>{v}</td>)}</tr>)}</tbody>
+            <thead>
+              <tr>
+                {tabla.columnas.map((c, i) => (
+                  <th key={c} className={esDerecha(i) ? 'right' : ''}>{c}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {tabla.filas.map((f, i) => (
+                <tr key={i}>
+                  {f.map((v, j) => (
+                    <td key={j} className={esDerecha(j) ? 'right num-cell' : ''}>{v}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
           </table>
         </div>
       ) : children}
@@ -91,7 +106,6 @@ export function BarList({ items }) {
   )
 }
 
-const fmt = (v) => (Number.isInteger(v) ? miles(v) : (Math.round(v * 100) / 100).toLocaleString('es-CL'))
 const diaMes = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
 
 export function ColumnChart({ datos, unidad, fechaTexto = dmy, semanal = false }) {
@@ -101,12 +115,19 @@ export function ColumnChart({ datos, unidad, fechaTexto = dmy, semanal = false }
   const ticks = []
   for (let t = 0; t <= tope; t += paso) ticks.push(t)
   const cadaN = Math.max(1, Math.ceil(datos.length / 7))
-  const contenido = (d) => <><b>{fmt(d.valor)} {unidad}</b><span>{semanal ? 'Semana del ' : ''}{fechaTexto(d.fecha)}</span></>
+  const contenido = (d) => (
+    <>
+      <b>{unidad === '$' ? pesos(d.valor) : `${numAuto(d.valor)} ${unidad}`}</b>
+      <span>{semanal ? 'Semana del ' : ''}{fechaTexto(d.fecha)}</span>
+    </>
+  )
   return (
-    <div className="cols" role="img" aria-label={`Gráfico de columnas por día, máximo ${fmt(max)} ${unidad}. Los datos están disponibles con "Ver tabla".`}>
+    <div className="cols" role="img" aria-label={`Gráfico de columnas, máximo ${numAuto(max)} ${unidad}. Los datos están disponibles con "Ver tabla".`}>
       <div className="cols__plot">
         {ticks.map((t) => (
-          <div key={t} className="cols__tick" style={{ bottom: `${(t / tope) * 100}%` }}><span>{fmt(t)}</span></div>
+          <div key={t} className="cols__tick" style={{ bottom: `${(t / tope) * 100}%` }}>
+            <span>{unidad === '$' ? pesos(t) : numAuto(t)}</span>
+          </div>
         ))}
         <div className="cols__bars">
           {datos.map((d) => (
@@ -129,7 +150,9 @@ export function LineChart({ datos, unidad = '' }) {
   const { show, hide, el } = useTip()
   if (!datos?.length) return null
   const valores = datos.map((d) => d.valor)
-  const { base, tope, paso } = escalaRango(Math.min(...valores), Math.max(...valores))
+  const minVal = Math.min(...valores)
+  const maxVal = Math.max(...valores)
+  const { base, tope, paso } = escalaRango(minVal, maxVal)
   const rango = Math.max(tope - base, 1)
   const ticks = []
   for (let t = base; t <= tope + paso * 0.01; t += paso) ticks.push(Math.round(t))
@@ -142,12 +165,13 @@ export function LineChart({ datos, unidad = '' }) {
     : ''
 
   const cadaN = Math.max(1, Math.ceil(datos.length / 8))
+  const mostrarValorSiempre = (i) => datos.length <= 6 || i === 0 || i === datos.length - 1
   const contenido = (d) => (
     <>
       <b>{pesos(d.valor)}{unidad ? ` / ${unidad}` : ''}</b>
       {d.diffPct != null && (
         <span>
-          {d.diffPct > 0 ? '+' : ''}{d.diffPct.toFixed(1).replace('.', ',')}% ({d.diffPesos >= 0 ? '+' : '−'}{pesos(Math.abs(d.diffPesos))}) vs anterior
+          {pct(d.diffPct, { signo: true })} ({d.diffPesos >= 0 ? '+' : '−'}{pesos(Math.abs(d.diffPesos))}) vs anterior
         </span>
       )}
       {d.detalle && <span>{d.detalle}</span>}
@@ -160,7 +184,7 @@ export function LineChart({ datos, unidad = '' }) {
       <div className="cols__plot">
         {ticks.map((t) => (
           <div key={t} className="cols__tick" style={{ bottom: `${((t - base) / rango) * 100}%` }}>
-            <span>${fmt(t)}</span>
+            <span>{pesos(t)}</span>
           </div>
         ))}
         <svg className="line-chart__svg" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true">
@@ -179,7 +203,7 @@ export function LineChart({ datos, unidad = '' }) {
             onFocus={(e) => show(e, contenido(d))}
             onBlur={hide}
           >
-            <span className="line-chart__val">{pesos(d.valor)}</span>
+            {mostrarValorSiempre(i) && <span className="line-chart__val">{pesos(d.valor)}</span>}
           </button>
         ))}
       </div>

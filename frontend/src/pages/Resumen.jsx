@@ -6,7 +6,7 @@ import { Estado, PageHeader, StatCard } from '../components/ui'
 import { BarList, ColumnChart, GraficoCard } from '../components/charts'
 import { construirMovimientos, ultimoInventario } from '../lib/movimientos'
 import { ESTADO_STOCK, estadoStock } from '../lib/stock'
-import { cuando, dmy, num, parseDate, pesos, miles } from '../lib/format'
+import { cuando, dmy, num, parseDate, pct, pesos, miles } from '../lib/format'
 import {
   agrupar, documentosConTotal, enRango, fechaConsumo, inicioDia, rangoAnterior, rangoUltimos, retirosPorTrabajador,
   serieDiaria, valorStock, variacion, vigentes, sumarDias,
@@ -14,7 +14,7 @@ import {
 
 const RECURSOS = ['productos', 'consumos', 'documentos-compra', 'detalle-documentos', 'usuarios', 'proveedores', 'bodegas', 'inventarios', 'detalle-inventarios', 'produccion-leche']
 
-const delta = (v, sufijo = 'vs. semana anterior') => (v == null ? 'Sin datos de la semana anterior' : Math.round(v) === 0 ? 'Igual que la semana anterior' : `${v >= 0 ? '▲' : '▼'} ${Math.abs(v).toFixed(0)} % ${sufijo}`)
+const delta = (v, sufijo = 'vs. semana anterior') => (v == null ? 'Sin datos de la semana anterior' : Math.round(v) === 0 ? 'Igual que la semana anterior' : `${v >= 0 ? '▲' : '▼'} ${pct(Math.abs(v), { decimales: 0 })} ${sufijo}`)
 
 export default function Resumen() {
   const { data, loading, error } = useRecursos(RECURSOS)
@@ -112,7 +112,7 @@ export default function Resumen() {
       <div className="stats stats--3 stats--spaced">
         <StatCard icon={Wallet} tone="neutral" label="Valor del inventario" value={pesos(r.valorInventario)} note="Stock actual × costo promedio" />
         <StatCard icon={Droplets} tone="neutral" label="Leche de la semana" value={`${miles(r.leche)} L`} note={r.leche ? delta(r.varLeche) : 'Sin registros'} />
-        <StatCard icon={ClipboardList} tone="neutral" label="Último inventario" value={r.inv ? `${r.inv.desviacion.toFixed(1).replace('.', ',')} %` : '—'} note={r.inv ? `Desviación · ${dmy(r.inv.fecha)}` : 'Aún no hay inventarios'} />
+        <StatCard icon={ClipboardList} tone="neutral" label="Último inventario" value={r.inv ? pct(r.inv.desviacion, { signo: true }) : '—'} note={r.inv ? `Desviación · ${dmy(r.inv.fecha)}` : 'Aún no hay inventarios'} />
       </div>
 
       <div className="grid-2">

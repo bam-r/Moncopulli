@@ -94,7 +94,7 @@ export function PageHeader({ title, subtitle, crumb, actions }) {
     <div className="page-head">
       <div className="page-head__text">
         <nav className="crumbs crumbs--page" aria-label="Ruta">
-          <span>Agricola Moncopulli</span><span className="crumbs__sep">›</span><b>{crumb ?? title}</b>
+          <span>Agrícola Moncopulli</span><span className="crumbs__sep">›</span><b>{crumb ?? title}</b>
         </nav>
         <h1>{title}</h1>
         {subtitle && <p>{subtitle}</p>}
